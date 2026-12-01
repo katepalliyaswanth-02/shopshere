@@ -1,0 +1,2341 @@
+﻿SHOPSPHERE - STEP 5.9.4 SOURCE INSPECTION
+Generated: 2026-11-29 10:32:24
+========================================
+
+========================================
+FILE: src\app\products\[id]\page.tsx
+========================================
+import type { Metadata } from "next";
+
+import { notFound } from "next/navigation";
+
+import Header from "@/components/layout/Header";
+
+import ProductBreadcrumb from "@/components/products/details/ProductBreadcrumb";
+import ProductImageGallery from "@/components/products/details/ProductImageGallery";
+import ProductInformation from "@/components/products/details/ProductInformation";
+import ProductSpecifications from "@/components/products/details/ProductSpecifications";
+
+import {
+  getDetailedProductByParam,
+  getProductStaticParams,
+} from "@/lib/productDetailsUtils";
+
+type ProductPageProps = {
+  params: Promise<{
+    id: string;
+  }>;
+};
+
+export function generateStaticParams() {
+  return getProductStaticParams();
+}
+
+export async function generateMetadata({
+  params,
+}: ProductPageProps): Promise<Metadata> {
+  const { id } = await params;
+
+  const product = getDetailedProductByParam(id);
+
+  if (!product) {
+    return {
+      title: "Product Not Found | ShopSphere",
+    };
+  }
+
+  return {
+    title: `${product.name} | ShopSphere`,
+    description: product.description,
+  };
+}
+
+export default async function ProductDetailsPage({
+  params,
+}: ProductPageProps) {
+  const { id } = await params;
+
+  const product = getDetailedProductByParam(id);
+
+  if (!product) {
+    notFound();
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-slate-50">
+
+      <Header />
+
+      <main className="flex-1">
+        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
+
+          {/* Breadcrumb Navigation */}
+          <ProductBreadcrumb
+            category={product.category}
+            productName={product.name}
+          />
+
+          {/* Main Product Details */}
+          <div className="grid grid-cols-1 items-start gap-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:grid-cols-2 lg:gap-12 lg:p-8">
+
+            {/* Product Gallery */}
+            <ProductImageGallery
+              key={product.id}
+              images={product.images}
+              productName={product.name}
+            />
+
+            {/* Product Information */}
+            <ProductInformation product={product} />
+
+          </div>
+
+          {/* Product Specifications */}
+          <div className="mt-8">
+            <ProductSpecifications
+              specifications={product.specifications}
+            />
+          </div>
+
+        </div>
+      </main>
+
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-6 text-center">
+          <p className="text-sm font-semibold text-slate-600">
+            ShopSphere
+          </p>
+
+          <p className="mt-2 text-xs text-slate-500">
+            Your everyday online shopping destination.
+          </p>
+        </div>
+      </footer>
+
+    </div>
+  );
+}
+
+========================================
+FILE: src\app\products\[id]\loading.tsx
+========================================
+export default function ProductLoading() {
+  return (
+    <main
+      role="status"
+      aria-label="Loading product details"
+      className="min-h-screen bg-slate-50"
+    >
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+
+        <div className="animate-pulse space-y-6 motion-reduce:animate-none">
+
+          <div className="h-5 w-48 rounded bg-slate-200" />
+
+          <div className="grid grid-cols-1 gap-8 rounded-2xl border border-slate-200 bg-white p-6 lg:grid-cols-2">
+
+            <div className="aspect-square rounded-xl bg-slate-200" />
+
+            <div className="space-y-5">
+
+              <div className="h-5 w-24 rounded bg-slate-200" />
+
+              <div className="h-10 w-full rounded bg-slate-200" />
+
+              <div className="h-6 w-40 rounded bg-slate-200" />
+
+              <div className="h-24 rounded-xl bg-slate-200" />
+
+              <div className="h-5 w-full rounded bg-slate-200" />
+
+              <div className="h-5 w-3/4 rounded bg-slate-200" />
+
+              <div className="h-5 w-2/3 rounded bg-slate-200" />
+
+              <div className="h-12 rounded-xl bg-slate-200" />
+
+              <div className="h-12 rounded-xl bg-slate-200" />
+
+            </div>
+          </div>
+
+        </div>
+
+        <span className="sr-only">
+          Loading product details. Please wait.
+        </span>
+
+      </div>
+    </main>
+  );
+}
+
+========================================
+FILE: src\app\products\[id]\not-found.tsx
+========================================
+import Link from "next/link";
+
+import {
+  PackageX,
+  ArrowLeft,
+} from "lucide-react";
+
+import Header from "@/components/layout/Header";
+
+export default function ProductNotFound() {
+  return (
+    <div className="min-h-screen bg-slate-50">
+
+      <Header />
+
+      <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+
+        <section className="flex min-h-[450px] flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-8 text-center">
+
+          <div className="flex h-28 w-28 items-center justify-center rounded-full bg-indigo-50">
+            <PackageX
+              size={52}
+              strokeWidth={1.5}
+              className="text-indigo-600"
+              aria-hidden="true"
+            />
+          </div>
+
+          <h1 className="mt-7 text-3xl font-extrabold text-slate-900">
+            Product Not Found
+          </h1>
+
+          <p className="mt-3 max-w-md text-sm leading-7 text-slate-500">
+            The product you are looking for does not
+            exist or is no longer available in our
+            product collection.
+          </p>
+
+          <Link
+            href="/#products"
+            className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          >
+            <ArrowLeft
+              size={18}
+              aria-hidden="true"
+            />
+
+            Browse Products
+          </Link>
+
+        </section>
+
+      </main>
+
+    </div>
+  );
+}
+
+========================================
+FILE: src\components\products\details\ProductBreadcrumb.tsx
+========================================
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+
+type ProductBreadcrumbProps = {
+  category: string;
+  productName: string;
+};
+
+export default function ProductBreadcrumb({
+  category,
+  productName,
+}: ProductBreadcrumbProps) {
+  return (
+    <nav
+      aria-label="Breadcrumb"
+      className="mb-6"
+    >
+      <ol className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+        <li>
+          <Link
+            href="/"
+            className="hover:text-indigo-600"
+          >
+            Home
+          </Link>
+        </li>
+
+        <li aria-hidden="true">
+          <ChevronRight size={15} />
+        </li>
+
+        <li>
+          <Link
+            href="/#products"
+            className="hover:text-indigo-600"
+          >
+            Products
+          </Link>
+        </li>
+
+        <li aria-hidden="true">
+          <ChevronRight size={15} />
+        </li>
+
+        <li>{category}</li>
+
+        <li aria-hidden="true">
+          <ChevronRight size={15} />
+        </li>
+
+        <li
+          aria-current="page"
+          className="font-semibold text-slate-900"
+        >
+          {productName}
+        </li>
+      </ol>
+    </nav>
+  );
+}
+
+========================================
+FILE: src\components\products\details\ProductImageGallery.tsx
+========================================
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+
+import {
+  ZoomIn,
+  ZoomOut,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+
+import type {
+  ProductImage,
+} from "@/types/productDetails";
+
+type ProductImageGalleryProps = {
+  images: readonly ProductImage[];
+  productName: string;
+};
+
+export default function ProductImageGallery({
+  images,
+  productName,
+}: ProductImageGalleryProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isZoomed, setIsZoomed] = useState(false);
+
+  const activeImage =
+    images[activeIndex] ?? images[0];
+
+  function selectImage(index: number) {
+    if (index < 0 || index >= images.length) {
+      return;
+    }
+
+    setActiveIndex(index);
+    setIsZoomed(false);
+  }
+
+  if (!activeImage) {
+    return (
+      <div className="flex aspect-square items-center justify-center rounded-2xl bg-slate-100">
+        <p className="text-sm text-slate-500">
+          Product image unavailable
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <section
+      aria-label={`${productName} image gallery`}
+      className="min-w-0 space-y-4"
+    >
+      <div className="relative aspect-square overflow-hidden rounded-2xl border border-slate-200 bg-white">
+
+        <Image
+          src={activeImage.src}
+          alt={activeImage.alt}
+          fill
+          sizes="(max-width: 1023px) 100vw, 50vw"
+          className={`object-contain p-6 transition-transform duration-300 motion-reduce:transition-none ${
+            isZoomed ? "scale-150" : "scale-100"
+          }`}
+        />
+
+        <button
+          type="button"
+          onClick={() => setIsZoomed((value) => !value)}
+          aria-label={
+            isZoomed
+              ? "Zoom out product image"
+              : "Zoom in product image"
+          }
+          aria-pressed={isZoomed}
+          className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-indigo-50 hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-indigo-600"
+        >
+          {isZoomed ? (
+            <ZoomOut size={21} aria-hidden="true" />
+          ) : (
+            <ZoomIn size={21} aria-hidden="true" />
+          )}
+        </button>
+
+        {images.length > 1 && (
+          <>
+            <button
+              type="button"
+              disabled={activeIndex === 0}
+              onClick={() => selectImage(activeIndex - 1)}
+              aria-label="Previous product image"
+              className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-md disabled:opacity-30"
+            >
+              <ChevronLeft aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              disabled={activeIndex === images.length - 1}
+              onClick={() => selectImage(activeIndex + 1)}
+              aria-label="Next product image"
+              className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-md disabled:opacity-30"
+            >
+              <ChevronRight aria-hidden="true" />
+            </button>
+          </>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        {images.map((image, index) => (
+          <button
+            key={`${image.src}-${index}`}
+            type="button"
+            onClick={() => selectImage(index)}
+            aria-label={`View product image ${index + 1}`}
+            aria-pressed={index === activeIndex}
+            className={`relative h-20 w-20 overflow-hidden rounded-xl border-2 bg-white transition-colors focus-visible:outline-2 focus-visible:outline-indigo-600 ${
+              index === activeIndex
+                ? "border-indigo-600"
+                : "border-slate-200 hover:border-indigo-300"
+            }`}
+          >
+            <Image
+              src={image.src}
+              alt=""
+              fill
+              sizes="80px"
+              className="object-contain p-2"
+            />
+          </button>
+        ))}
+      </div>
+
+      <p
+        aria-live="polite"
+        className="text-center text-xs text-slate-500"
+      >
+        Image {activeIndex + 1} of {images.length}
+        {" Â· "}
+        {isZoomed ? "Zoomed view" : "Normal view"}
+      </p>
+    </section>
+  );
+}
+
+========================================
+FILE: src\components\products\details\ProductInformation.tsx
+========================================
+import {
+  CheckCircle2,
+  PackageX,
+  Truck,
+  ShieldCheck,
+} from "lucide-react";
+
+import ProductRating from "@/components/products/ProductRating";
+import ProductPrice from "@/components/products/ProductPrice";
+import ProductDiscount from "@/components/products/ProductDiscount";
+
+import AddToCartButton from "@/components/cart/AddToCartButton";
+
+import ProductWishlistButton from "@/components/products/details/ProductWishlistButton";
+
+import type {
+  DetailedProduct,
+} from "@/types/productDetails";
+
+type ProductInformationProps = {
+  product: DetailedProduct;
+};
+
+export default function ProductInformation({
+  product,
+}: ProductInformationProps) {
+  return (
+    <section className="min-w-0">
+
+      {/* Product Brand */}
+      <p className="text-sm font-bold uppercase tracking-wider text-indigo-600">
+        {product.brand}
+      </p>
+
+      {/* Product Name */}
+      <h1 className="mt-3 break-words text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        {product.name}
+      </h1>
+
+      {/* Category */}
+      <p className="mt-2 text-sm text-slate-500">
+        {product.category}
+      </p>
+
+      {/* Product Rating */}
+      <div className="mt-4">
+        <ProductRating
+          rating={product.rating}
+          reviewCount={product.reviewCount}
+        />
+      </div>
+
+      {/* Product Pricing */}
+      <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+        <ProductPrice
+          price={product.price}
+          originalPrice={product.originalPrice}
+          size="lg"
+        />
+
+        <div className="mt-3">
+          <ProductDiscount
+            price={product.price}
+            originalPrice={product.originalPrice}
+            variant="savings"
+          />
+        </div>
+      </div>
+
+      {/* Stock Availability */}
+      <div
+        className={`mt-5 flex items-center gap-2 text-sm font-semibold ${
+          product.inStock
+            ? "text-emerald-700"
+            : "text-rose-600"
+        }`}
+      >
+        {product.inStock ? (
+          <CheckCircle2
+            size={19}
+            aria-hidden="true"
+          />
+        ) : (
+          <PackageX
+            size={19}
+            aria-hidden="true"
+          />
+        )}
+
+        {product.inStock
+          ? "In stock"
+          : "Out of stock"}
+      </div>
+
+      {/* Product Description */}
+      <div className="mt-6">
+        <h2 className="text-lg font-bold text-slate-900">
+          About this product
+        </h2>
+
+        <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
+          {product.description}
+        </p>
+      </div>
+
+      {/* Product Highlights */}
+      {product.highlights.length > 0 && (
+        <div className="mt-6">
+          <h2 className="text-lg font-bold text-slate-900">
+            Product Highlights
+          </h2>
+
+          <ul className="mt-3 space-y-3">
+            {product.highlights.map((highlight) => (
+              <li
+                key={highlight}
+                className="flex items-start gap-3 text-sm text-slate-600"
+              >
+                <CheckCircle2
+                  size={17}
+                  className="mt-0.5 shrink-0 text-emerald-600"
+                  aria-hidden="true"
+                />
+
+                <span>{highlight}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Shopping Actions */}
+      <div className="mt-7 space-y-3">
+        <AddToCartButton product={product} />
+
+        <ProductWishlistButton
+          productId={product.id}
+          productName={product.name}
+        />
+      </div>
+
+      {/* Shopping Information */}
+      <div className="mt-7 grid grid-cols-1 gap-3 border-t border-slate-200 pt-6 sm:grid-cols-2">
+        <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
+          <Truck
+            size={24}
+            className="shrink-0 text-indigo-600"
+            aria-hidden="true"
+          />
+
+          <div>
+            <p className="text-sm font-semibold text-slate-900">
+              Free Delivery
+            </p>
+
+            <p className="mt-1 text-xs text-slate-500">
+              Demo delivery policy
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
+          <ShieldCheck
+            size={24}
+            className="shrink-0 text-indigo-600"
+            aria-hidden="true"
+          />
+
+          <div>
+            <p className="text-sm font-semibold text-slate-900">
+              Shopping Protection
+            </p>
+
+            <p className="mt-1 text-xs text-slate-500">
+              Secure checkout planned
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+========================================
+FILE: src\components\products\details\ProductSpecifications.tsx
+========================================
+import type {
+  ProductSpecification,
+} from "@/types/productDetails";
+
+type ProductSpecificationsProps = {
+  specifications: readonly ProductSpecification[];
+};
+
+export default function ProductSpecifications({
+  specifications,
+}: ProductSpecificationsProps) {
+  if (specifications.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+      <h2 className="text-2xl font-extrabold text-slate-900">
+        Product Specifications
+      </h2>
+
+      <p className="mt-2 text-sm text-slate-500">
+        Detailed information about this product.
+      </p>
+
+      <dl className="mt-6 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200">
+        {specifications.map((specification, index) => (
+          <div
+            key={`${specification.label}-${index}`}
+            className={`grid grid-cols-1 gap-2 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] ${
+              index % 2 === 0
+                ? "bg-slate-50"
+                : "bg-white"
+            }`}
+          >
+            <dt className="text-sm font-semibold text-slate-600">
+              {specification.label}
+            </dt>
+
+            <dd className="break-words text-sm font-medium text-slate-900">
+              {specification.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+========================================
+FILE: src\components\products\details\ProductWishlistButton.tsx
+========================================
+"use client";
+
+import { Heart } from "lucide-react";
+
+import { useWishlist } from "@/hooks/useWishlist";
+
+import type { ProductId } from "@/types/cart";
+
+type ProductWishlistButtonProps = {
+  productId: ProductId;
+  productName: string;
+};
+
+export default function ProductWishlistButton({
+  productId,
+  productName,
+}: ProductWishlistButtonProps) {
+  const {
+    isWishlisted,
+    isWishlistLoaded,
+    toggleWishlist,
+  } = useWishlist(productId);
+
+  return (
+    <button
+      type="button"
+      disabled={!isWishlistLoaded}
+      onClick={() => toggleWishlist()}
+      aria-pressed={isWishlisted}
+      aria-label={
+        isWishlisted
+          ? `Remove ${productName} from wishlist`
+          : `Add ${productName} to wishlist`
+      }
+      className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50 ${
+        isWishlisted
+          ? "border-rose-200 bg-rose-50 text-rose-600"
+          : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+      }`}
+    >
+      <Heart
+        size={20}
+        fill={isWishlisted ? "currentColor" : "none"}
+        aria-hidden="true"
+      />
+
+      {!isWishlistLoaded
+        ? "Loading Wishlist..."
+        : isWishlisted
+          ? "Saved to Wishlist"
+          : "Add to Wishlist"}
+    </button>
+  );
+}
+
+========================================
+FILE: src\services\catalogService.ts
+========================================
+import "server-only";
+
+import {
+  getProducts,
+  getProductById,
+} from "@/services/productService";
+
+import { getCategories } from "@/services/categoryService";
+import { getBrands } from "@/services/brandService";
+
+import type { CatalogQuery } from "@/types/catalog";
+
+export const DEFAULT_CATALOG_QUERY: CatalogQuery = {
+  q: "",
+  rating: 0,
+  inStock: false,
+  sort: "relevance",
+  page: 1,
+  limit: 12,
+};
+
+// Retrieve products for the homepage.
+export async function getHomepageCatalog() {
+  return getProducts(DEFAULT_CATALOG_QUERY);
+}
+
+// Retrieve a single product.
+export async function getCatalogProduct(id: number) {
+  if (
+    !Number.isSafeInteger(id) ||
+    id <= 0 ||
+    id > 2147483647
+  ) {
+    return null;
+  }
+
+  return getProductById(id);
+}
+
+// Retrieve available categories and brands.
+export async function getCatalogFilters() {
+  const [categories, brands] = await Promise.all([
+    getCategories(),
+    getBrands(),
+  ]);
+
+  return {
+    categories,
+    brands,
+  };
+}
+
+// Retrieve products using search and filter options.
+export async function searchCatalog(
+  query: CatalogQuery
+) {
+  return getProducts(query);
+}
+
+========================================
+FILE: src\services\productService.ts
+========================================
+
+import "server-only";
+
+import { z } from "zod";
+
+import {
+  findProducts,
+  findProductById,
+  type ProductRecord,
+  type DetailedProductRecord,
+} from "@/repositories/productRepository";
+
+import type {
+  CatalogQuery,
+  CatalogProduct,
+  CatalogDetailedProduct,
+  CatalogProductPage,
+} from "@/types/catalog";
+
+import type { PaginationMeta } from "@/types/api";
+
+// ==========================================
+// 1. VALIDATE STORED PRODUCT DETAIL CONTENT
+// ==========================================
+
+const specificationSchema = z.object({
+  label: z.string().trim().min(1),
+  value: z.string().trim().min(1),
+});
+
+const detailContentSchema = z.object({
+  highlights: z.array(
+    z.string().trim().min(1),
+  ),
+
+  specifications: z.array(
+    specificationSchema,
+  ),
+});
+
+// ==========================================
+// 2. MAP DATABASE PRODUCT TO PUBLIC PRODUCT
+// ==========================================
+
+function mapProduct(
+  record: ProductRecord,
+): CatalogProduct {
+  return {
+    id: record.id,
+    name: record.name,
+    slug: record.slug,
+    sku: record.sku,
+
+    brand: record.brand.name,
+    category: record.category.name,
+
+    price: record.price.toNumber(),
+    originalPrice: record.originalPrice.toNumber(),
+
+    rating: record.rating,
+    reviewCount: record.reviewCount,
+    image: record.image,
+
+    inStock: record.stockQuantity > 0,
+  };
+}
+
+// ==========================================
+// 3. MAP DETAILED PRODUCT
+// ==========================================
+
+function mapDetailedProduct(
+  record: DetailedProductRecord,
+): CatalogDetailedProduct {
+  const product = mapProduct(record);
+
+  const parsedContent = detailContentSchema.safeParse(
+    record.details?.content,
+  );
+
+  if (record.details && !parsedContent.success) {
+    console.warn(
+      `Invalid stored product details for product ${record.id}`,
+    );
+  }
+
+  const highlights = parsedContent.success
+    ? parsedContent.data.highlights
+    : [];
+
+  const specifications = parsedContent.success
+    ? parsedContent.data.specifications
+    : [];
+
+  const description =
+    record.details?.description.trim() ||
+    `${product.name} by ${product.brand}.`;
+
+  const reservedLabels = new Set([
+    "brand",
+    "category",
+    "product id",
+  ]);
+
+  const additionalSpecifications =
+    specifications.filter(
+      (specification) =>
+        !reservedLabels.has(
+          specification.label.toLowerCase(),
+        ),
+    );
+
+  return {
+    ...product,
+
+    description,
+
+    highlights,
+
+    images: [
+      {
+        src: product.image,
+        alt: product.name,
+      },
+    ],
+
+    specifications: [
+      {
+        label: "Brand",
+        value: product.brand,
+      },
+      {
+        label: "Category",
+        value: product.category,
+      },
+      {
+        label: "Product ID",
+        value: String(product.id),
+      },
+      ...additionalSpecifications,
+    ],
+  };
+}
+
+// ==========================================
+// 4. BUILD PAGINATION METADATA
+// ==========================================
+
+function createPagination(
+  page: number,
+  limit: number,
+  totalResults: number,
+): PaginationMeta {
+  const totalPages = Math.ceil(
+    totalResults / limit,
+  );
+
+  return {
+    page,
+    limit,
+    totalResults,
+    totalPages,
+
+    hasNextPage: page < totalPages,
+
+    hasPreviousPage:
+      totalPages > 0 && page > 1,
+  };
+}
+
+// ==========================================
+// 5. RETRIEVE PRODUCT CATALOG
+// ==========================================
+
+export async function getProducts(
+  query: CatalogQuery,
+): Promise<CatalogProductPage> {
+  const result = await findProducts(query);
+
+  return {
+    items: result.products.map(mapProduct),
+
+    query: query.q,
+
+    pagination: createPagination(
+      query.page,
+      query.limit,
+      result.totalResults,
+    ),
+  };
+}
+
+// ==========================================
+// 6. RETRIEVE INDIVIDUAL PRODUCT
+// ==========================================
+
+export async function getProductById(
+  id: number,
+): Promise<CatalogDetailedProduct | null> {
+  const record = await findProductById(id);
+
+  if (!record) {
+    return null;
+  }
+
+  return mapDetailedProduct(record);
+}
+
+
+========================================
+FILE: src\repositories\productRepository.ts
+========================================
+
+import "server-only";
+
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import type { CatalogQuery } from "@/types/catalog";
+
+// ==========================================
+// 1. REUSABLE PRODUCT FIELD SELECTION
+// ==========================================
+
+const productSelect = {
+  id: true,
+  name: true,
+  slug: true,
+  sku: true,
+  price: true,
+  originalPrice: true,
+  rating: true,
+  reviewCount: true,
+  image: true,
+  stockQuantity: true,
+
+  category: {
+    select: {
+      name: true,
+    },
+  },
+
+  brand: {
+    select: {
+      name: true,
+    },
+  },
+} satisfies Prisma.ProductSelect;
+
+const detailedProductSelect = {
+  ...productSelect,
+
+  details: {
+    select: {
+      description: true,
+      content: true,
+    },
+  },
+} satisfies Prisma.ProductSelect;
+
+// ==========================================
+// 2. DATABASE RESULT TYPES
+// ==========================================
+
+export type ProductRecord =
+  Prisma.ProductGetPayload<{
+    select: typeof productSelect;
+  }>;
+
+export type DetailedProductRecord =
+  Prisma.ProductGetPayload<{
+    select: typeof detailedProductSelect;
+  }>;
+
+// ==========================================
+// 3. ESCAPE DATABASE SEARCH WILDCARDS
+// ==========================================
+
+function escapeSearchPattern(value: string): string {
+  return value.replace(/[\\%_]/g, "\\$&");
+}
+
+// ==========================================
+// 4. BUILD PRODUCT FILTERS
+// ==========================================
+
+function buildProductWhere(
+  query: CatalogQuery,
+): Prisma.ProductWhereInput {
+  const conditions: Prisma.ProductWhereInput[] = [
+    {
+      isActive: true,
+    },
+  ];
+
+  // Category filtering
+
+  if (query.category) {
+    conditions.push({
+      category: {
+        OR: [
+          {
+            name: {
+              equals: query.category,
+              mode: "insensitive",
+            },
+          },
+          {
+            slug: {
+              equals: query.category,
+              mode: "insensitive",
+            },
+          },
+        ],
+      },
+    });
+  }
+
+  // Brand filtering
+
+  if (query.brand) {
+    conditions.push({
+      brand: {
+        OR: [
+          {
+            name: {
+              equals: query.brand,
+              mode: "insensitive",
+            },
+          },
+          {
+            slug: {
+              equals: query.brand,
+              mode: "insensitive",
+            },
+          },
+        ],
+      },
+    });
+  }
+
+  // Price range filtering
+
+  if (
+    query.minPrice !== undefined ||
+    query.maxPrice !== undefined
+  ) {
+    const price: Prisma.DecimalFilter = {};
+
+    if (query.minPrice !== undefined) {
+      price.gte = new Prisma.Decimal(query.minPrice);
+    }
+
+    if (query.maxPrice !== undefined) {
+      price.lte = new Prisma.Decimal(query.maxPrice);
+    }
+
+    conditions.push({
+      price,
+    });
+  }
+
+  // Minimum rating filtering
+
+  if (query.rating > 0) {
+    conditions.push({
+      rating: {
+        gte: query.rating,
+      },
+    });
+  }
+
+  // Stock availability filtering
+
+  if (query.inStock) {
+    conditions.push({
+      stockQuantity: {
+        gt: 0,
+      },
+    });
+  }
+
+  // Keyword search
+
+  if (query.q) {
+    const tokens = [
+      ...new Set(
+        query.q.toLowerCase().split(/\s+/).filter(Boolean),
+      ),
+    ];
+
+    for (const token of tokens) {
+      const pattern = escapeSearchPattern(token);
+
+      conditions.push({
+        OR: [
+          {
+            name: {
+              contains: pattern,
+              mode: "insensitive",
+            },
+          },
+          {
+            brand: {
+              name: {
+                contains: pattern,
+                mode: "insensitive",
+              },
+            },
+          },
+          {
+            category: {
+              name: {
+                contains: pattern,
+                mode: "insensitive",
+              },
+            },
+          },
+          {
+            sku: {
+              contains: pattern,
+              mode: "insensitive",
+            },
+          },
+          {
+            details: {
+              is: {
+                description: {
+                  contains: pattern,
+                  mode: "insensitive",
+                },
+              },
+            },
+          },
+        ],
+      });
+    }
+  }
+
+  return {
+    AND: conditions,
+  };
+}
+
+// ==========================================
+// 5. BUILD PRODUCT SORTING
+// ==========================================
+
+function buildProductOrderBy(
+  sort: CatalogQuery["sort"],
+): Prisma.ProductOrderByWithRelationInput[] {
+  switch (sort) {
+    case "price-low":
+      return [
+        { price: "asc" },
+        { id: "asc" },
+      ];
+
+    case "price-high":
+      return [
+        { price: "desc" },
+        { id: "asc" },
+      ];
+
+    case "rating-high":
+      return [
+        { rating: "desc" },
+        { id: "asc" },
+      ];
+
+    case "rating-low":
+      return [
+        { rating: "asc" },
+        { id: "asc" },
+      ];
+
+    case "name-asc":
+      return [
+        { name: "asc" },
+        { id: "asc" },
+      ];
+
+    case "name-desc":
+      return [
+        { name: "desc" },
+        { id: "asc" },
+      ];
+
+    case "relevance":
+    default:
+      return [
+        { id: "asc" },
+      ];
+  }
+}
+
+// ==========================================
+// 6. FIND PRODUCTS WITH PAGINATION
+// ==========================================
+
+export async function findProducts(
+  query: CatalogQuery,
+) {
+  const where = buildProductWhere(query);
+
+  const orderBy = buildProductOrderBy(query.sort);
+
+  const skip = (query.page - 1) * query.limit;
+
+  const [totalResults, products] =
+    await prisma.$transaction(
+      [
+        prisma.product.count({
+          where,
+        }),
+
+        prisma.product.findMany({
+          where,
+          select: productSelect,
+          orderBy,
+          skip,
+          take: query.limit,
+        }),
+      ],
+      {
+        isolationLevel:
+          Prisma.TransactionIsolationLevel.RepeatableRead,
+      },
+    );
+
+  return {
+    products,
+    totalResults,
+  };
+}
+
+// ==========================================
+// 7. FIND ONE ACTIVE PRODUCT
+// ==========================================
+
+export async function findProductById(
+  id: number,
+): Promise<DetailedProductRecord | null> {
+  return prisma.product.findFirst({
+    where: {
+      id,
+      isActive: true,
+    },
+    select: detailedProductSelect,
+  });
+}
+
+
+========================================
+FILE: src\validations\productValidation.ts
+========================================
+import { z } from "zod";
+
+import type { ApiValidationIssue } from "@/types/api";
+import type { CatalogQuery } from "@/types/catalog";
+
+// ==========================================
+// 1. CATALOG API CONFIGURATION
+// ==========================================
+
+export const CATALOG_API_CONFIG = {
+  MAX_QUERY_LENGTH: 100,
+  MAX_FILTER_LENGTH: 120,
+  MAX_PRICE: 10_000_000,
+  MAX_PAGE: 10_000,
+  DEFAULT_PAGE: 1,
+  DEFAULT_LIMIT: 12,
+  MAX_LIMIT: 100,
+  MAX_PRODUCT_ID: 2_147_483_647,
+} as const;
+
+// ==========================================
+// 2. PRICE VALIDATION
+// ==========================================
+
+const priceSchema = z
+  .string()
+  .regex(
+    /^\d+(?:\.\d{1,2})?$/,
+    "Price must be a valid non-negative number with up to two decimal places.",
+  )
+  .transform((value) => Number(value))
+  .pipe(
+    z
+      .number()
+      .finite()
+      .min(0)
+      .max(CATALOG_API_CONFIG.MAX_PRICE),
+  );
+
+// ==========================================
+// 3. POSITIVE INTEGER VALIDATION
+// ==========================================
+
+function positiveIntegerSchema(max: number) {
+  return z
+    .string()
+    .regex(
+      /^[1-9]\d*$/,
+      "Value must be a positive integer.",
+    )
+    .transform((value) => Number(value))
+    .pipe(
+      z
+        .number()
+        .finite()
+        .int()
+        .min(1)
+        .max(max),
+    );
+}
+
+// ==========================================
+// 4. CATEGORY AND BRAND VALIDATION
+// ==========================================
+
+const catalogFilterSchema = z
+  .string()
+  .trim()
+  .max(CATALOG_API_CONFIG.MAX_FILTER_LENGTH)
+  .transform((value) => {
+    if (
+      value === "" ||
+      value.toLowerCase() === "all"
+    ) {
+      return undefined;
+    }
+
+    return value;
+  })
+  .optional();
+
+// ==========================================
+// 5. RATING VALIDATION
+// ==========================================
+
+const ratingSchema = z
+  .string()
+  .regex(
+    /^\d+(?:\.\d+)?$/,
+    "Rating must be a valid number.",
+  )
+  .transform((value) => Number(value))
+  .pipe(
+    z
+      .number()
+      .finite()
+      .min(0)
+      .max(5),
+  );
+
+// ==========================================
+// 6. PRODUCT QUERY VALIDATION
+// ==========================================
+
+const productQuerySchema = z
+  .object({
+    q: z
+      .string()
+      .trim()
+      .max(CATALOG_API_CONFIG.MAX_QUERY_LENGTH)
+      .transform((value) =>
+        value.replace(/\s+/g, " "),
+      ),
+
+    category: catalogFilterSchema,
+
+    brand: catalogFilterSchema,
+
+    minPrice: priceSchema.optional(),
+
+    maxPrice: priceSchema.optional(),
+
+    rating: ratingSchema,
+
+    inStock: z
+      .enum(["true", "false"])
+      .transform((value) => value === "true"),
+
+    sort: z.enum([
+      "relevance",
+      "price-low",
+      "price-high",
+      "rating-high",
+      "rating-low",
+      "name-asc",
+      "name-desc",
+    ]),
+
+    page: positiveIntegerSchema(
+      CATALOG_API_CONFIG.MAX_PAGE,
+    ),
+
+    limit: positiveIntegerSchema(
+      CATALOG_API_CONFIG.MAX_LIMIT,
+    ),
+  })
+  .strict()
+  .superRefine((data, context) => {
+    if (
+      data.minPrice !== undefined &&
+      data.maxPrice !== undefined &&
+      data.minPrice > data.maxPrice
+    ) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["maxPrice"],
+        message:
+          "Maximum price must be greater than or equal to minimum price.",
+      });
+    }
+  });
+
+// ==========================================
+// 7. PRODUCT ID VALIDATION
+// ==========================================
+
+const productIdSchema = positiveIntegerSchema(
+  CATALOG_API_CONFIG.MAX_PRODUCT_ID,
+);
+
+// ==========================================
+// 8. VALIDATION RESULT TYPE
+// ==========================================
+
+export type ValidationResult<T> =
+  | {
+      readonly success: true;
+      readonly data: T;
+    }
+  | {
+      readonly success: false;
+      readonly issues: readonly ApiValidationIssue[];
+    };
+
+// ==========================================
+// 9. FORMAT ZOD VALIDATION ERRORS
+// ==========================================
+
+function formatZodIssues(
+  error: z.ZodError,
+): ApiValidationIssue[] {
+  return error.issues.flatMap(
+    (issue): ApiValidationIssue[] => {
+      if (
+        issue.code ===
+        z.ZodIssueCode.unrecognized_keys
+      ) {
+        return issue.keys.map((key) => ({
+          field: key,
+          message: "Unsupported query parameter.",
+        }));
+      }
+
+      return [
+        {
+          field: issue.path.join(".") || "query",
+          message: issue.message,
+        },
+      ];
+    },
+  );
+}
+
+// ==========================================
+// 10. DEFAULT QUERY INPUT VALUES
+// ==========================================
+
+// Defaults are supplied BEFORE validation.
+// Every default passes through the same
+// transformation as a user-provided value.
+
+const DEFAULT_QUERY_INPUT = {
+  q: "",
+  rating: "0",
+  inStock: "false",
+  sort: "relevance",
+  page: String(CATALOG_API_CONFIG.DEFAULT_PAGE),
+  limit: String(CATALOG_API_CONFIG.DEFAULT_LIMIT),
+} as const;
+
+// ==========================================
+// 11. PARSE PRODUCT QUERY PARAMETERS
+// ==========================================
+
+export function parseProductQuery(
+  searchParams: URLSearchParams,
+): ValidationResult<CatalogQuery> {
+  const values: Record<string, string> =
+    Object.create(null);
+
+  const duplicateIssues: ApiValidationIssue[] = [];
+
+  // Read user-provided query parameters.
+
+  for (const [key, value] of searchParams) {
+    if (
+      Object.prototype.hasOwnProperty.call(
+        values,
+        key,
+      )
+    ) {
+      duplicateIssues.push({
+        field: key,
+        message:
+          "Duplicate query parameters are not allowed.",
+      });
+
+      continue;
+    }
+
+    values[key] = value;
+  }
+
+  // Reject duplicate parameters.
+
+  if (duplicateIssues.length > 0) {
+    return {
+      success: false,
+      issues: duplicateIssues,
+    };
+  }
+
+  // Merge defaults with user-provided values.
+  // User-provided values override defaults.
+
+  const input = {
+    ...DEFAULT_QUERY_INPUT,
+    ...values,
+  };
+
+  // Validate and transform ALL input values.
+
+  const result = productQuerySchema.safeParse(input);
+
+  if (!result.success) {
+    return {
+      success: false,
+      issues: formatZodIssues(result.error),
+    };
+  }
+
+  // Return correctly typed runtime values.
+
+  return {
+    success: true,
+    data: result.data,
+  };
+}
+
+// ==========================================
+// 12. PARSE INDIVIDUAL PRODUCT ID
+// ==========================================
+
+export function parseCatalogProductId(
+  value: string,
+): ValidationResult<number> {
+  const result = productIdSchema.safeParse(value);
+
+  if (!result.success) {
+    return {
+      success: false,
+      issues: result.error.issues.map((issue) => ({
+        field: "id",
+        message: issue.message,
+      })),
+    };
+  }
+
+  return {
+    success: true,
+    data: result.data,
+  };
+}
+
+
+========================================
+FILE: src\types\catalog.ts
+========================================
+import type { Product } from "@/data/products";
+import type { DetailedProduct } from "@/types/productDetails";
+import type { SearchSortOption } from "@/types/search";
+import type { PaginatedData } from "@/types/api";
+
+// ==========================================
+// 1. CATALOG QUERY PARAMETERS
+// ==========================================
+
+export type CatalogQuery = {
+  readonly q: string;
+  readonly category?: string;
+  readonly brand?: string;
+  readonly minPrice?: number;
+  readonly maxPrice?: number;
+  readonly rating: number;
+  readonly inStock: boolean;
+  readonly sort: SearchSortOption;
+  readonly page: number;
+  readonly limit: number;
+};
+
+// ==========================================
+// 2. PUBLIC CATALOG PRODUCT
+// ==========================================
+
+export type CatalogProduct = Readonly<Product> & {
+  readonly slug: string;
+  readonly sku: string;
+};
+
+// ==========================================
+// 3. DETAILED CATALOG PRODUCT
+// ==========================================
+
+export type CatalogDetailedProduct =
+  DetailedProduct & {
+    readonly slug: string;
+    readonly sku: string;
+  };
+
+// ==========================================
+// 4. PUBLIC CATEGORY
+// ==========================================
+
+export type CatalogCategory = {
+  readonly id: number;
+  readonly name: string;
+  readonly slug: string;
+  readonly productCount: number;
+};
+
+// ==========================================
+// 5. PUBLIC BRAND
+// ==========================================
+
+export type CatalogBrand = {
+  readonly id: number;
+  readonly name: string;
+  readonly slug: string;
+  readonly productCount: number;
+};
+
+// ==========================================
+// 6. PAGINATED PRODUCT RESPONSE
+// ==========================================
+
+export type CatalogProductPage =
+  PaginatedData<CatalogProduct> & {
+    readonly query: string;
+  };
+
+
+========================================
+FILE: src\types\productDetails.ts
+========================================
+import type { Product } from "@/data/products";
+
+export type ProductSpecification = {
+  readonly label: string;
+  readonly value: string;
+};
+
+export type ProductImage = {
+  readonly src: string;
+  readonly alt: string;
+};
+
+export type ProductDetails = {
+  readonly description: string;
+  readonly highlights: readonly string[];
+  readonly images: readonly ProductImage[];
+  readonly specifications: readonly ProductSpecification[];
+};
+
+export type DetailedProduct = Readonly<Product> &
+  ProductDetails;
+
+  
+
+========================================
+FILE: src\lib\productDetailsUtils.ts
+========================================
+import { products } from "@/data/products";
+import { productDetails } from "@/data/productDetails";
+
+import type {
+  DetailedProduct,
+} from "@/types/productDetails";
+
+export function parseProductId(
+  value: string
+): number | undefined {
+  if (!/^[1-9]\d*$/.test(value)) {
+    return undefined;
+  }
+
+  const id = Number(value);
+
+  if (!Number.isSafeInteger(id)) {
+    return undefined;
+  }
+
+  return id;
+}
+
+export function getDetailedProduct(
+  productId: number
+): DetailedProduct | undefined {
+  const product = products.find(
+    (item) => item.id === productId
+  );
+
+  if (!product) {
+    return undefined;
+  }
+
+  const details = productDetails[product.id];
+
+  return {
+    ...product,
+
+    description:
+      details?.description ??
+      `Explore ${product.name} from ${product.brand}.`,
+
+    highlights:
+      details?.highlights ?? [],
+
+    specifications: [
+      {
+        label: "Brand",
+        value: product.brand,
+      },
+      {
+        label: "Category",
+        value: product.category,
+      },
+      {
+        label: "Product ID",
+        value: String(product.id),
+      },
+      ...(details?.specifications ?? []),
+    ],
+
+    images: [
+      {
+        src: product.image,
+        alt: product.name,
+      },
+    ],
+  };
+}
+
+export function getDetailedProductByParam(
+  value: string
+): DetailedProduct | undefined {
+  const productId = parseProductId(value);
+
+  if (productId === undefined) {
+    return undefined;
+  }
+
+  return getDetailedProduct(productId);
+}
+
+export function getProductStaticParams(): {
+  id: string;
+}[] {
+  return products.map((product) => ({
+    id: String(product.id),
+  }));
+}
+
+========================================
+FILE: next.config.ts
+========================================
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+
+  partialPrefetching: true,
+
+  outputFileTracingRoot: process.cwd(),
+
+  turbopack: {
+    root: process.cwd(),
+
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+};
+
+export default nextConfig;
+
+
+========================================
+FILE: src\app\products\[id]\error.tsx
+========================================
+[FILE NOT FOUND]
+
+========================================
+FILE: src\app\layout.tsx
+========================================
+import { CartProvider } from "@/context/CartProvider";
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "Create Next App",
+  description: "Generated by create next app",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col"><CartProvider>{children}</CartProvider></body>
+    </html>
+  );
+}
+
+
+
+========================================
+FILE: src\app\api\products\[id]\route.ts
+========================================
+import { connection } from "next/server";
+
+import { getProductById } from "@/services/productService";
+
+import {
+  parseCatalogProductId,
+} from "@/validations/productValidation";
+
+import {
+  apiSuccess,
+  apiError,
+  handleApiError,
+} from "@/lib/apiResponse";
+
+// ==========================================
+// 1. DYNAMIC ROUTE CONTEXT
+// ==========================================
+
+type ProductRouteContext = {
+  params: Promise<{
+    id: string;
+  }>;
+};
+
+// ==========================================
+// 2. GET INDIVIDUAL PRODUCT
+// ==========================================
+
+export async function GET(
+  _request: Request,
+  context: ProductRouteContext,
+) {
+  await connection();
+
+  try {
+    // Retrieve the dynamic product ID
+
+    const { id } = await context.params;
+
+    // Validate the product ID
+
+    const validation =
+      parseCatalogProductId(id);
+
+    if (!validation.success) {
+      return apiError(
+        "VALIDATION_ERROR",
+        "Invalid product ID.",
+        validation.issues,
+      );
+    }
+
+    // Retrieve the product from PostgreSQL
+
+    const product = await getProductById(
+      validation.data,
+    );
+
+    // Handle nonexistent or inactive products
+
+    if (!product) {
+      return apiError(
+        "NOT_FOUND",
+        "Product not found.",
+      );
+    }
+
+    // Return the successful response
+
+    return apiSuccess(product);
+  } catch (error: unknown) {
+    return handleApiError(
+      "GET /api/products/[id]",
+      error,
+    );
+  }
+}
+
+
+========================================
+FILE: src\components\home\HomepageCatalog.tsx
+========================================
+import "server-only";
+
+import { connection } from "next/server";
+
+import { getHomepageCatalog } from "@/services/catalogService";
+
+import ProductCard from "@/components/products/ProductCard";
+
+import HomepageCatalogEmpty from "./HomepageCatalogEmpty";
+import HomepageCatalogError from "./HomepageCatalogError";
+
+export default async function HomepageCatalog() {
+  await connection();
+
+  let catalog: Awaited<
+    ReturnType<typeof getHomepageCatalog>
+  >;
+
+  try {
+    catalog = await getHomepageCatalog();
+  } catch (error) {
+    console.error(
+      "[ShopSphere Homepage] Failed to load catalog:",
+      error,
+    );
+
+    return <HomepageCatalogError />;
+  }
+
+  const products = catalog.items;
+
+  if (products.length === 0) {
+    return <HomepageCatalogEmpty />;
+  }
+
+  return (
+    <div
+      data-catalog-source="database"
+      data-product-count={products.length}
+      className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+    >
+      {products.map((product) => (
+        <ProductCard
+          key={product.id}
+          product={product}
+        />
+      ))}
+    </div>
+  );
+}
+
+
+========================================
+FILE: src\components\home\HomepageCatalogError.tsx
+========================================
+"use client";
+
+import { useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { AlertCircle, RefreshCw } from "lucide-react";
+
+export default function HomepageCatalogError() {
+  const router = useRouter();
+
+  const [isPending, startTransition] = useTransition();
+
+  function handleRetry() {
+    startTransition(() => {
+      router.refresh();
+    });
+  }
+
+  return (
+    <div
+      role="alert"
+      className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-6 py-16 text-center"
+    >
+      <div className="mb-4 rounded-full bg-red-50 p-5">
+        <AlertCircle
+          aria-hidden="true"
+          className="h-10 w-10 text-red-600"
+        />
+      </div>
+
+      <h3 className="text-xl font-semibold text-gray-900">
+        Unable to load products
+      </h3>
+
+      <p className="mt-2 max-w-md text-sm text-gray-600">
+        We couldn&apos;t load the product catalog right now.
+        Please try again.
+      </p>
+
+      <button
+        type="button"
+        onClick={handleRetry}
+        disabled={isPending}
+        className="mt-6 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <RefreshCw
+          aria-hidden="true"
+          className={`h-4 w-4 ${
+            isPending ? "animate-spin" : ""
+          }`}
+        />
+
+        {isPending ? "Retrying..." : "Try Again"}
+      </button>
+    </div>
+  );
+}
+
+
+========================================
+FILE: package.json
+========================================
+{
+  "name": "shopsphere",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --test tests/*.test.cjs",
+    "test:types": "tsc --project tsconfig.cart-tests.json",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:format": "prisma format",
+    "db:validate": "prisma validate",
+    "db:migrate": "prisma migrate dev",
+    "db:status": "prisma migrate status",
+    "db:studio": "prisma studio",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:verify": "tsx prisma/verify.ts",
+    "db:verify-constraints": "tsx prisma/verifyConstraints.ts",
+    "verify:phase5": "powershell.exe -NoProfile -File scripts/verify-phase5.ps1",
+    "test:catalog": "node --test tests/catalogValidation.test.cjs",
+    "verify:catalog-api": "powershell.exe -NoProfile -File scripts/verify-catalog-api.ps1"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "lucide-react": "^1.79.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "16.6.1",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "prisma": "6.19.0",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}
+
+
+========================================
+FILE: tsconfig.json
+========================================
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": ["node_modules"]
+}
+
+
+========================================
+FILE: C:\Users\YASWANTH\FULLSTACK-Projects\shopsphere\src\components\products\RelatedProducts.tsx
+========================================
+import Link from "next/link";
+
+import {
+  ArrowRight,
+  Sparkles,
+} from "lucide-react";
+
+import ProductCard from "@/components/products/ProductCard";
+
+import {
+  getRelatedProducts,
+} from "@/lib/recommendations";
+
+type RelatedProductsProps = {
+  productId: number;
+  limit?: number;
+};
+
+export default function RelatedProducts({
+  productId,
+  limit,
+}: RelatedProductsProps) {
+  const relatedProducts = getRelatedProducts(
+    productId,
+    { limit }
+  );
+
+  if (relatedProducts.length === 0) {
+    return null;
+  }
+
+  return (
+    <section
+      aria-labelledby="related-products-heading"
+      className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8"
+    >
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+
+        <div className="min-w-0">
+
+          <div className="mb-3 flex items-center gap-2 text-sm font-bold text-indigo-600">
+
+            <Sparkles
+              size={18}
+              aria-hidden="true"
+            />
+
+            Discover More
+
+          </div>
+
+          <h2
+            id="related-products-heading"
+            className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"
+          >
+            You May Also Like
+          </h2>
+
+          <p className="mt-2 text-sm leading-6 text-slate-500">
+            Explore products with similar features,
+            brands and prices.
+          </p>
+
+        </div>
+
+        <Link
+          href="/search"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm font-semibold text-indigo-700 hover:bg-indigo-100"
+        >
+          Browse All Products
+
+          <ArrowRight
+            size={17}
+            aria-hidden="true"
+          />
+
+        </Link>
+
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
+        {relatedProducts.map((product) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+          />
+        ))}
+
+      </div>
+
+    </section>
+  );
+}
+

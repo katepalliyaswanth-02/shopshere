@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "incremental": false,
+    "strict": true
+  },
+  "include": [
+    "tests/searchIntegrationTypes.test.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".next",
+    "backup"
+  ]
+}

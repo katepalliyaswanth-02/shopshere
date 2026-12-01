@@ -1,0 +1,17 @@
+﻿{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "incremental": false,
+    "strict": true
+  },
+  "include": [
+    "tests/cartTypes.test.ts",
+    "tests/cartContextTypes.test.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "backup",
+    ".next"
+  ]
+}

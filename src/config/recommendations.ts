@@ -1,0 +1,14 @@
+﻿export const RECOMMENDATION_CONFIG = {
+  DEFAULT_LIMIT: 4,
+  MAX_LIMIT: 12,
+  IN_STOCK_ONLY: true,
+  SIMILAR_PRICE_THRESHOLD: 0.3,
+  HIGH_RATING_THRESHOLD: 4.5,
+
+  WEIGHTS: {
+    CATEGORY: 50,
+    BRAND: 30,
+    PRICE: 15,
+    RATING: 5,
+  },
+} as const;

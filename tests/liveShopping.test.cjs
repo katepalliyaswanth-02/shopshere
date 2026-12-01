@@ -1,0 +1,12 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const {require: load} = require("tsx/cjs/api");
+const {resolveCartProducts,normalizeCartItems} = load("../src/lib/cartUtils.ts",__filename);
+const {cartReducer} = load("../src/reducers/cartReducer.ts",__filename);
+const {parseCartStorage,serializeCartStorage} = load("../src/lib/cartStorage.ts",__filename);
+const catalog = [{id:999,name:"Live product",price:125,originalPrice:150,inStock:true}];
+const items = [{productId:999,quantity:2}];
+test("live price and new ID",()=>assert.equal(resolveCartProducts(items,catalog)[0].lineTotal,250));
+test("live availability",()=>assert.deepEqual(normalizeCartItems(items,[]),[]));
+test("live reducer accepts new ID",()=>assert.deepEqual(cartReducer({items:[]},{type:"ADD_ITEM",payload:items[0]},catalog).items,items));
+test("live storage round trip",()=>assert.deepEqual(parseCartStorage(serializeCartStorage(items,catalog),catalog),items));

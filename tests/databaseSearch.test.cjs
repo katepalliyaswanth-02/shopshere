@@ -1,0 +1,13 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { require: tsRequire } = require("tsx/cjs/api");
+const { selectSearchPage } = tsRequire("../src/search/databaseSearch.ts", __filename);
+const row = (id,name,content) => ({id,name,sku:`SS-${id}`,brand:{name:"SoundWave"},category:{name:"Electronics"},details:{description:"audio",content}});
+const rows = [row(2,"Portable Speaker",{highlights:["Bluetooth"],specifications:[{label:"Color",value:"Black"}]}),row(1,"Bluetooth Headphones",null),row(3,"Watch",null)];
+const search = (q,opts={}) => selectSearchPage(rows,{q,sort:"relevance",page:1,limit:12,...opts});
+test("rank before pagination",()=>{const r=search("bluetooth",{limit:1});assert.equal(r.totalResults,2);assert.equal(r.products[0].id,1);assert.equal(search("bluetooth",{limit:1,page:2}).products[0].id,2);});
+test("JSON specification and cross-field AND",()=>assert.deepEqual(search("black soundwave").products.map(p=>p.id),[2]));
+test("preserve explicit database sort",()=>assert.deepEqual(search("bluetooth",{sort:"price-low"}).products.map(p=>p.id),[2,1]));
+test("ignore raw JSON keys",()=>assert.equal(search("specifications").totalResults,0));
+test("missing token",()=>assert.equal(search("bluetooth laptop").totalResults,0));
+test("out of range page",()=>assert.equal(search("bluetooth",{page:5}).products.length,0));

@@ -1,0 +1,190 @@
+﻿"use client";
+
+import { useState } from "react";
+import { ArrowUpDown } from "lucide-react";
+
+import ProductCard from "@/components/products/ProductCard";
+import { products } from "@/data/products";
+
+type SortOption = "default" | "price-low" | "price-high";
+
+export default function ProductGrid() {
+  // Selected category
+  const [selectedCategory, setSelectedCategory] =
+    useState("All");
+
+  // Selected sorting option
+  const [sortOption, setSortOption] =
+    useState<SortOption>("default");
+
+  // Generate unique categories
+  const categories = [
+    "All",
+    ...new Set(products.map((product) => product.category)),
+  ];
+
+  // Filter products
+  const filteredProducts = products.filter((product) => {
+    if (selectedCategory === "All") {
+      return true;
+    }
+
+    return product.category === selectedCategory;
+  });
+
+  // Copy products before sorting
+  const sortedProducts = [...filteredProducts];
+
+  // Apply price sorting
+  if (sortOption === "price-low") {
+    sortedProducts.sort((a, b) => a.price - b.price);
+  } else if (sortOption === "price-high") {
+    sortedProducts.sort((a, b) => b.price - a.price);
+  }
+
+  return (
+    <section
+      id="products"
+      aria-labelledby="featured-products-heading"
+      className="scroll-mt-36 bg-slate-50 px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20"
+    >
+      <div className="mx-auto max-w-7xl">
+
+        {/* SECTION HEADING */}
+        <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2
+              id="featured-products-heading"
+              className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl"
+            >
+              Featured Products
+            </h2>
+
+            <p className="mt-3 text-sm text-slate-600 sm:text-base">
+              Discover our latest collection of amazing products.
+            </p>
+          </div>
+
+          <span
+            aria-live="polite"
+            className="inline-flex w-fit rounded-full bg-indigo-100 px-4 py-2 text-sm font-semibold text-indigo-700"
+          >
+            {sortedProducts.length} Products
+          </span>
+        </div>
+
+        {/* FILTER AND SORT TOOLBAR */}
+        <div
+          id="categories"
+          className="mb-8 flex scroll-mt-40 flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:flex-row lg:items-end lg:justify-between lg:p-5"
+        >
+
+          {/* CATEGORY FILTERS */}
+          <div className="min-w-0 flex-1">
+            <h3 className="mb-3 text-sm font-bold text-slate-800">
+              Shop by Category
+            </h3>
+
+            <div
+              className="flex flex-wrap gap-2 sm:gap-3"
+              role="group"
+              aria-label="Filter products by category"
+            >
+              {categories.map((category) => {
+                const isSelected =
+                  selectedCategory === category;
+
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() =>
+                      setSelectedCategory(category)
+                    }
+                    aria-pressed={isSelected}
+                    className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition-colors sm:px-5 ${
+                      isSelected
+                        ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
+                        : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
+                    }`}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* SORTING DROPDOWN */}
+          <div className="w-full shrink-0 sm:w-64">
+            <label
+              htmlFor="product-sort"
+              className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-800"
+            >
+              <ArrowUpDown
+                size={16}
+                className="text-indigo-600"
+                aria-hidden="true"
+              />
+              Sort Products
+            </label>
+
+            <select
+              id="product-sort"
+              value={sortOption}
+              onChange={(event) =>
+                setSortOption(event.target.value as SortOption)
+              }
+              className="min-h-11 w-full cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 outline-none transition-colors hover:border-indigo-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+            >
+              <option value="default">
+                Default
+              </option>
+
+              <option value="price-low">
+                Price: Low to High
+              </option>
+
+              <option value="price-high">
+                Price: High to Low
+              </option>
+            </select>
+          </div>
+        </div>
+
+        {/* PRODUCT GRID */}
+        {sortedProducts.length > 0 ? (
+          <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
+            {sortedProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+            <h3 className="text-lg font-semibold text-slate-800">
+              No products found
+            </h3>
+
+            <p className="mt-2 text-sm text-slate-500">
+              Try selecting another category.
+            </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("All");
+                setSortOption("default");
+              }}
+              className="mt-5 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+            >
+              Show All Products
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
